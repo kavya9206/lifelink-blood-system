@@ -56,8 +56,11 @@ export default function AdminDashboard() {
 
   // Initial load — each fetch resolves into state inside a .then() callback
   // (never synchronously in the effect body) so no render cascade occurs.
+  // isApiMode is a static import that never changes; the effect only uses it
+  // for the early-return guard, so there is no reactive dependency to list.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!isApi) return;
+    if (!isApiMode) return;
     apiListDonors().then((r) => setApiDonors((r.donors ?? []).map(mapDonorRow))).catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
     apiListInventory().then((r) => setApiInventory((r.inventory ?? []).map(mapInventoryRow))).catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
     apiListRequests().then((r) => setApiRequests((r.requests ?? []).map(mapRequestRow))).catch((e) => toast.error(e instanceof Error ? e.message : String(e)));

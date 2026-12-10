@@ -21,22 +21,19 @@ export default function Dashboard() {
 
   // API history (authoritative when Flask mode is on)
   const [apiHistory, setApiHistory] = useState(null);
-  const fetchHistory = async () => {
-    if (!isApiMode || !donor) return;
-    try {
-      const res = await apiDonorHistory(donor.id);
-      setApiHistory(res.history ?? []);
-    } catch { /* silent — fall back to store history */ }
-  };
-  // Initial history load — state updates inside .then() (not the effect body).
+  // isApiMode and donor are static / derived values that never change reactively;
+  // donor?.id is the actual value consumed below, so the static imports are
+  // false positives for exhaustive-deps.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!isApiMode || !donor) return;
-    apiDonorHistory(donor.id)
+    const id = donor?.id;
+    if (!isApiMode || !id) return;
+    apiDonorHistory(id)
       .then((res) => setApiHistory(res.history ?? []))
       .catch(() => {
         /* silent — fall back to store history */
       });
-  }, [donor?.id]);
+  }, [isApiMode, donor?.id]);
 
   const history = (isApiMode && apiHistory) ? apiHistory : (donor?.history ?? []);
   const lastDonation = history.length ? history[0].date : (donor?.lastDonation ?? null);
